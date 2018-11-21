@@ -1168,6 +1168,11 @@ static const struct sectioncheck *section_mismatch(
  *   fromsec = text section
  *   tosym   = *.cfi
  *
+ * Pattern 7:
+ *   Hide section mismatch warnings for ELF local symbols.
+ *   This avoids false positives from compiler-generated
+ *   symbol names such as ".LANCHOR1".
+ *
  **/
 static int secref_whitelist(const struct sectioncheck *mismatch,
 			    const char *fromsec, const char *fromsym,
@@ -1210,6 +1215,10 @@ static int secref_whitelist(const struct sectioncheck *mismatch,
 	if (match(fromsec, text_sections) &&
 	    match(tosec, init_exit_sections) &&
 	    match(tosym, cfi_symbols))
+		return 0;
+
+	/* Check for pattern 7 */
+	if (strstarts(fromsym, ".L"))
 		return 0;
 
 	return 1;
