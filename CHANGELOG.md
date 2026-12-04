@@ -1,3 +1,23 @@
+## [0.1.3] — 2026-12-04
+
+### Security
+- Backported the fix for CVE-2026-139281.
+- Fixed integer truncation in IPv6 Netfilter.
+
+### Added
+- Automated boot image packaging script.
+
+### Validation
+- Successfully compiled kernel and modules.
+- Preserved all exported symbols and CRCs.
+- Verified kernel and ramdisk integrity.
+- Successfully booted on Motorola Moto G7 Play.
+- Preserved SELinux enforcing mode.
+- Verified initial Wi-Fi functionality.
+
+### Known limitations
+- Extended stability testing remains pending.
+
 ## [0.1.2] — 2026-12-04
 
 ### Changed
