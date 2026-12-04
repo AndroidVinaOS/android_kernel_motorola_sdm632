@@ -1,4 +1,31 @@
-## [Unreleased]
+## [0.1.2] — 2026-12-04
+
+### Changed
+- Updated Linux stable base from 4.9.206 to 4.9.208.
+- Integrated upstream stability and reliability fixes.
+- Improved xHCI shutdown handling.
+- Integrated PSCI polling improvements for ARM64.
+- Annotated concurrent hrtimer state accesses while preserving Qualcomm-specific PINNED state handling.
+- Integrated TCP socket lookup race fixes.
+- Improved quota statistics overflow handling.
+
+### Compatibility
+- Introduced Vina-specific networking KABI compatibility handling.
+- Restored original networking symbol CRCs.
+- Preserved compatibility with the original Qualcomm WLAN module.
+- Retained vendor-specific thermal management.
+- Preserved mandatory kernel module signature verification.
+
+### Validation
+- Successfully compiled and booted on Motorola Moto G7 Play (XT1952-2).
+- Verified structure size, alignment and member offsets.
+- Verified boot image kernel and ramdisk integrity.
+- Successfully tested Wi-Fi connectivity.
+
+### Known limitations
+- Wi-Fi remains limited to the 2.4 GHz band.
+- The dqstats symbol CRC differs from the previous release.
+- Extended stability testing remains pending.## [Unreleased]
 
 ### Changed
 - Updated Linux stable base to 4.9.207.
@@ -11,6 +38,7 @@
 - Successfully booted on Motorola Moto G7 Play.
 - Confirmed 46 loaded kernel modules.
 - Confirmed SELinux enforcing mode.
+
 ## [0.1.1] — 2026-12-03
 
 ### Security
