@@ -1,7 +1,16 @@
-# Vina Kernel — Changelog
+## [Unreleased]
 
-All notable changes to the Vina Kernel will be documented in this file.
+### Changed
+- Updated Linux stable base to 4.9.207.
+- Adapted xHCI shutdown handling.
+- Integrated ELF local symbol handling in modpost.
+- Preserved vendor-specific thermal management.
 
+### Validation
+- Preserved all previously exported symbol CRCs.
+- Successfully booted on Motorola Moto G7 Play.
+- Confirmed 46 loaded kernel modules.
+- Confirmed SELinux enforcing mode.
 ## [0.1.1] — 2026-12-03
 
 ### Security
