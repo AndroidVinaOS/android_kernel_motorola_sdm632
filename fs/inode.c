@@ -126,8 +126,24 @@ static int no_open(struct inode *inode, struct file *file)
  * These are initializations that need to be done on every inode
  * allocation as the fields are not initialised by slab allocation.
  */
+#ifdef CONFIG_ARM
+static inline void vina_kabi_inode_check(void)
+{
+	BUILD_BUG_ON(sizeof(struct inode) != 360);
+	BUILD_BUG_ON(offsetof(struct inode, i_sequence_low) != 52);
+	BUILD_BUG_ON(offsetof(struct inode, i_sequence_high) != 204);
+	BUILD_BUG_ON(offsetof(struct inode, i_version) != 208);
+	BUILD_BUG_ON(offsetof(struct inode, i_count) != 216);
+	BUILD_BUG_ON(offsetof(struct inode, i_data) != 236);
+	BUILD_BUG_ON(offsetof(struct inode, i_private) != 356);
+}
+#endif
+
 int inode_init_always(struct super_block *sb, struct inode *inode)
 {
+
+
+
 	static const struct inode_operations empty_iops;
 	static const struct file_operations no_open_fops = {.open = no_open};
 	struct address_space *const mapping = &inode->i_data;
@@ -135,6 +151,8 @@ int inode_init_always(struct super_block *sb, struct inode *inode)
 	inode->i_sb = sb;
 	inode->i_blkbits = sb->s_blocksize_bits;
 	inode->i_flags = 0;
+	inode->i_sequence_low = 0;
+	inode->i_sequence_high = 0;
 	atomic_set(&inode->i_count, 1);
 	inode->i_op = &empty_iops;
 	inode->i_fop = &no_open_fops;
@@ -163,8 +181,6 @@ int inode_init_always(struct super_block *sb, struct inode *inode)
 	inode->i_wb_frn_history = 0;
 #endif
 
-	if (security_inode_alloc(inode))
-		goto out;
 	spin_lock_init(&inode->i_lock);
 	lockdep_set_class(&inode->i_lock, &sb->s_type->i_lock_key);
 
@@ -191,11 +207,12 @@ int inode_init_always(struct super_block *sb, struct inode *inode)
 	inode->i_fsnotify_mask = 0;
 #endif
 	inode->i_flctx = NULL;
+
+	if (unlikely(security_inode_alloc(inode)))
+		return -ENOMEM;
 	this_cpu_inc(nr_inodes);
 
 	return 0;
-out:
-	return -ENOMEM;
 }
 EXPORT_SYMBOL(inode_init_always);
 

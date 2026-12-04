@@ -599,6 +599,8 @@ static inline void cgroup_threadgroup_change_end(struct task_struct *tsk) {}
  * cgroups is bound and highly unlikely to be high, this seems to be the
  * better trade-off.
  */
+#define VINA_SKCG_NO_REFCNT 0x02
+
 struct sock_cgroup_data {
 	union {
 #ifdef __LITTLE_ENDIAN

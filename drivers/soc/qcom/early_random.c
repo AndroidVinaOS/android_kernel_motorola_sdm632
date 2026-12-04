@@ -14,6 +14,7 @@
 
 #include <linux/kernel.h>
 #include <linux/hw_random.h>
+#include <linux/random.h>
 #include <linux/io.h>
 
 #include <soc/qcom/scm.h>
@@ -65,9 +66,9 @@ void __init init_random_pool(void)
 
 		dmac_inv_range(random_buffer, random_buffer +
 						RANDOM_BUFFER_SIZE);
-		bytes_received = (bytes_received <= RANDOM_BUFFER_SIZE) ?
-					bytes_received : RANDOM_BUFFER_SIZE;
-		add_hwgenerator_randomness(random_buffer, bytes_received,
+		bytes_received = (bytes_received <= SZ_512) ?
+					bytes_received : SZ_512;
+		add_hwgenerator_randomness_early(random_buffer, bytes_received,
 					   bytes_received << 3);
 	}
 }
