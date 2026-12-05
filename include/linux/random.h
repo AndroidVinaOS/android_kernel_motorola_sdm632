@@ -29,7 +29,12 @@ static inline void add_latent_entropy(void)
 static inline void add_latent_entropy(void) { }
 #endif
 
-void get_random_bytes(void *buf, size_t len);
+/* Vina: preserve the Motorola legacy module ABI. */
+extern void get_random_bytes(void *buf, int nbytes);
+void vina_get_random_bytes(void *buf, size_t len);
+
+/* Current source callers retain the upstream size_t API. */
+#define get_random_bytes vina_get_random_bytes
 size_t __must_check get_random_bytes_arch(void *buf, size_t len);
 u32 get_random_u32(void);
 u64 get_random_u64(void);

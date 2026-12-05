@@ -84,7 +84,10 @@ struct snd_compr_stream {
 	enum snd_compr_direction direction;
 	bool metadata_set;
 	bool next_track;
+/* Vina ARM32 KABI: field occupies legacy padding. */
+#if !defined(__GENKSYMS__) || !defined(CONFIG_ARM)
 	bool partial_drain;
+#endif
 	void *private_data;
 	struct snd_soc_pcm_runtime *be;
 };

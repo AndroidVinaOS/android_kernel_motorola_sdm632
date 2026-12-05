@@ -433,12 +433,24 @@ static void _get_random_bytes(void *buf, size_t len)
  * wait_for_random_bytes() should be called and return 0 at least once
  * at any point prior.
  */
-void get_random_bytes(void *buf, size_t len)
+void vina_get_random_bytes(void *buf, size_t len)
 {
 	warn_unseeded_randomness();
 	_get_random_bytes(buf, len);
 }
+EXPORT_SYMBOL(vina_get_random_bytes);
+
+/* Legacy signed-length interface for Motorola binary modules. */
+#undef get_random_bytes
+void get_random_bytes(void *buf, int nbytes)
+{
+	if (WARN_ON_ONCE(nbytes < 0))
+		return;
+
+	vina_get_random_bytes(buf, (size_t)nbytes);
+}
 EXPORT_SYMBOL(get_random_bytes);
+#define get_random_bytes vina_get_random_bytes
 
 static ssize_t get_random_bytes_user(struct iov_iter *iter)
 {

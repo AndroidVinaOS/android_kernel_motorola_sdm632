@@ -444,7 +444,10 @@ struct spi_master {
 #define SPI_MASTER_MUST_TX      BIT(4)		/* requires tx */
 
 	/* flag indicating this is a non-devres managed controller */
+/* Vina ARM32 KABI: field occupies legacy padding. */
+#if !defined(__GENKSYMS__) || !defined(CONFIG_ARM)
 	bool			devm_allocated;
+#endif
 
 	/*
 	 * on some hardware transfer / message size may be constrained

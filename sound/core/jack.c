@@ -26,6 +26,22 @@
 #include <sound/core.h>
 #include <sound/control.h>
 
+/*
+ * Preserve the legacy public snd_jack layout while keeping
+ * the upstream input-device synchronization.
+ */
+struct vina_snd_jack {
+	struct snd_jack public;
+	struct mutex input_dev_lock;
+};
+
+static inline struct mutex *
+vina_jack_input_lock(struct snd_jack *jack)
+{
+	return &container_of(jack, struct vina_snd_jack,
+			     public)->input_dev_lock;
+}
+
 struct snd_jack_kctl {
 	struct snd_kcontrol *kctl;
 	struct list_head list;  /* list of controls belong to the same jack */
@@ -52,9 +68,9 @@ static int snd_jack_dev_disconnect(struct snd_device *device)
 #ifdef CONFIG_SND_JACK_INPUT_DEV
 	struct snd_jack *jack = device->device_data;
 
-	mutex_lock(&jack->input_dev_lock);
+	mutex_lock(vina_jack_input_lock(jack));
 	if (!jack->input_dev) {
-		mutex_unlock(&jack->input_dev_lock);
+		mutex_unlock(vina_jack_input_lock(jack));
 		return 0;
 	}
 
@@ -65,7 +81,7 @@ static int snd_jack_dev_disconnect(struct snd_device *device)
 	else
 		input_free_device(jack->input_dev);
 	jack->input_dev = NULL;
-	mutex_unlock(&jack->input_dev_lock);
+	mutex_unlock(vina_jack_input_lock(jack));
 #endif /* CONFIG_SND_JACK_INPUT_DEV */
 	return 0;
 }
@@ -104,9 +120,9 @@ static int snd_jack_dev_register(struct snd_device *device)
 	snprintf(jack->name, sizeof(jack->name), "%s %s",
 		 card->shortname, jack->id);
 
-	mutex_lock(&jack->input_dev_lock);
+	mutex_lock(vina_jack_input_lock(jack));
 	if (!jack->input_dev) {
-		mutex_unlock(&jack->input_dev_lock);
+		mutex_unlock(vina_jack_input_lock(jack));
 		return 0;
 	}
 
@@ -133,7 +149,7 @@ static int snd_jack_dev_register(struct snd_device *device)
 	if (err == 0)
 		jack->registered = 1;
 
-	mutex_unlock(&jack->input_dev_lock);
+	mutex_unlock(vina_jack_input_lock(jack));
 	return err;
 }
 #endif /* CONFIG_SND_JACK_INPUT_DEV */
@@ -244,7 +260,8 @@ int snd_jack_new(struct snd_card *card, const char *id, int type,
 			return -ENOMEM;
 	}
 
-	jack = kzalloc(sizeof(struct snd_jack), GFP_KERNEL);
+	BUILD_BUG_ON(offsetof(struct vina_snd_jack, public) != 0);
+	jack = kzalloc(sizeof(struct vina_snd_jack), GFP_KERNEL);
 	if (jack == NULL)
 		return -ENOMEM;
 
@@ -255,7 +272,7 @@ int snd_jack_new(struct snd_card *card, const char *id, int type,
 	}
 
 #ifdef CONFIG_SND_JACK_INPUT_DEV
-	mutex_init(&jack->input_dev_lock);
+	mutex_init(vina_jack_input_lock(jack));
 
 	/* don't create input device for phantom jack */
 	if (!phantom_jack) {
@@ -317,14 +334,14 @@ EXPORT_SYMBOL(snd_jack_new);
 void snd_jack_set_parent(struct snd_jack *jack, struct device *parent)
 {
 	WARN_ON(jack->registered);
-	mutex_lock(&jack->input_dev_lock);
+	mutex_lock(vina_jack_input_lock(jack));
 	if (!jack->input_dev) {
-		mutex_unlock(&jack->input_dev_lock);
+		mutex_unlock(vina_jack_input_lock(jack));
 		return;
 	}
 
 	jack->input_dev->dev.parent = parent;
-	mutex_unlock(&jack->input_dev_lock);
+	mutex_unlock(vina_jack_input_lock(jack));
 }
 EXPORT_SYMBOL(snd_jack_set_parent);
 
@@ -393,9 +410,9 @@ void snd_jack_report(struct snd_jack *jack, int status)
 					    status & jack_kctl->mask_bits);
 
 #ifdef CONFIG_SND_JACK_INPUT_DEV
-	mutex_lock(&jack->input_dev_lock);
+	mutex_lock(vina_jack_input_lock(jack));
 	if (!jack->input_dev) {
-		mutex_unlock(&jack->input_dev_lock);
+		mutex_unlock(vina_jack_input_lock(jack));
 		return;
 	}
 
@@ -416,7 +433,7 @@ void snd_jack_report(struct snd_jack *jack, int status)
 	}
 
 	input_sync(jack->input_dev);
-	mutex_unlock(&jack->input_dev_lock);
+	mutex_unlock(vina_jack_input_lock(jack));
 #endif /* CONFIG_SND_JACK_INPUT_DEV */
 }
 EXPORT_SYMBOL(snd_jack_report);
